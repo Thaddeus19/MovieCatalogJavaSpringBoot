@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.thymeleaf.org">
+
+ <head th:insert="~{layouts/head :: head}"></head>
+
+<body>
+     <header th:insert="~{layouts/header :: header}"></header>
+
+    <div class="container mt-4">
+        
+        <form th:action="@{/movies}" th:object="${movie}" method="post" class="col-md-8 offset-md-2">
+            <h2 th:text="${tittle}" class="py-4"></h2>
+            <div class="row mb-3">
+                <label for="tittle" class="col-sm-2 col-form-label">Name</label>
+                <div class="col-sm-10">
+                    <input type="text" class="form-control" id="tittle" th:field="*{tittle}" th:classappend="${#fields.hasErrors('tittle')} ? 'is-invalid' : ''">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('tittle')}" th:errors="*{tittle}"></div>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <label for="release_date" class="col-sm-2 col-form-label">Release Date</label>
+                <div class="col-sm-10">
+                    <input type="date" class="form-control" id="release_date" th:field="*{releaseDate}" th:classappend="${#fields.hasErrors('tittle')} ? 'is-invalid' : ''">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('releaseDate')}" th:errors="*{releaseDate}"></div>
+                </div>
+            </div>
+             <div class="row mb-3">
+                <label for="gender" class="col-sm-2 col-form-label">Gender</label>
+                <div class="col-sm-10">
+                    <select class="form-select" id="gender" th:field="*{gender}" th:classappend="${#fields.hasErrors('tittle')} ? 'is-invalid' : ''">
+                        <option th:each="gender: ${genders}" th:value="${gender.id}" th:text="${gender.name}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></div>
+                </div>
+            </div>
+             <div class="row mb-3">
+                <label for="actors" class="col-sm-2 col-form-label">Actors</label>
+                <div class="col-sm-10">
+                    <select class="form-select" id="actors" th:field="*{actors}" onChange="actorSelected(this)">
+                        <option th:text="'Select Actor'" th:value="0"></option>
+                        <option th:each="actor: ${actors}" th:value="${actor.id}" th:text="${actor.name}" th:data-url="${actor.urlImage}"></option>
+                    </select>
+                </div>
+            </div>
+            <input type="hidden" id="ids" name="ids" th:value="${ids}">
+            <div id="actors_container" class = "row"></div>
+            <button type="submit" class="btn btn-primary float-end">Save</button>
+        </form>
+    </div>
+</body>
+
+</html>
