@@ -25,15 +25,15 @@ public class Movie implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @NotEmpty(message ="Name cannot be empty")
+    @NotEmpty(message ="Tittle cannot be empty")
     private String tittle;
 
     @Column(name = "release_date")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    @NotNull
+    @NotNull(message ="Release Date cannot be empty")
     private LocalDate releaseDate;
     @OneToOne
-    @NotNull
+    @NotNull(message ="Gender cannot be empty")
     private Gender gender;
     @ManyToMany
     private List<Actor> actors;

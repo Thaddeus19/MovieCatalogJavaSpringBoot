@@ -20,14 +20,14 @@
             <div class="row mb-3">
                 <label for="release_date" class="col-sm-2 col-form-label">Release Date</label>
                 <div class="col-sm-10">
-                    <input type="date" class="form-control" id="release_date" th:field="*{releaseDate}" th:classappend="${#fields.hasErrors('tittle')} ? 'is-invalid' : ''">
+                    <input type="date" class="form-control" id="release_date" th:field="*{releaseDate}" th:classappend="${#fields.hasErrors('releaseDate')} ? 'is-invalid' : ''">
                     <div class="invalid-feedback" th:if="${#fields.hasErrors('releaseDate')}" th:errors="*{releaseDate}"></div>
                 </div>
             </div>
              <div class="row mb-3">
                 <label for="gender" class="col-sm-2 col-form-label">Gender</label>
                 <div class="col-sm-10">
-                    <select class="form-select" id="gender" th:field="*{gender}" th:classappend="${#fields.hasErrors('tittle')} ? 'is-invalid' : ''">
+                    <select class="form-select" id="gender" th:field="*{gender}" th:classappend="${#fields.hasErrors('gender')} ? 'is-invalid' : ''">
                         <option th:each="gender: ${genders}" th:value="${gender.id}" th:text="${gender.name}"></option>
                     </select>
                     <div class="invalid-feedback" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></div>

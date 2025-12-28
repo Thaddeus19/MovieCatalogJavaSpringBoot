@@ -34,7 +34,8 @@ public class MovieController {
     }  
 
     @GetMapping(path={"/","/home","/index"})
-    public String home() {
+    public String home(Model model) {
+        model.addAttribute("moviesList", movieService.findAll());
         return "home";
     }
 
@@ -59,9 +60,11 @@ public class MovieController {
     }
 
     @PostMapping("/movies")
-    public String save(@Valid @ModelAttribute("movie") Movie movie,BindingResult br, @ModelAttribute(name = "ids") String ids) {
+    public String save(@Valid @ModelAttribute("movie") Movie movie,BindingResult br, @ModelAttribute(name = "ids") String ids, Model model) {
 
         if(br.hasErrors()){
+            model.addAttribute("genders", genderService.findAll());
+            model.addAttribute("actors", actorService.findAll());
             return "createMovie";
         }
 

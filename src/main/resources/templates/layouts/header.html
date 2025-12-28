@@ -22,4 +22,5 @@
             </div>
         </div>
     </nav>
+    <div th:if="${mssg != null}" th:text="${mssg}" th:class="${mssgType != null ? 'alert alert-' + mssgType : 'alert'}"></div>
 </header>

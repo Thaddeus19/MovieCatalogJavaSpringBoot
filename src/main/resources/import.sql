@@ -1,8 +1,8 @@
 -- Insert in Genders table
-INSERT INTO Genders(name) VALUES ('Action');
+INSERT INTO Genders(name,url_image) VALUES ('Action','https://thumbs.dreamstime.com/z/sale-action-shopping-comic-text-speech-bubble-vector-isolated-icon-template-promo-discount-sound-effect-cloud-color-phrase-88212817.jpg?ct=jpe');
 INSERT INTO Genders(name) VALUES ('Comedy');
 INSERT INTO Genders(name) VALUES ('Drama');
-INSERT INTO Genders(name) VALUES ('Horror');
+INSERT INTO Genders(name,url_image) VALUES ('Horror','https://i.guim.co.uk/img/media/fd806ba9bf45eb5c0e87e3d4f9fa1582d62133c6/0_182_6000_3600/master/6000.jpg?width=1900&dpr=2&s=none&crop=none');
 INSERT INTO Genders(name) VALUES ('Romance');
 INSERT INTO Genders(name) VALUES ('Cartoon');
 
@@ -13,4 +13,6 @@ INSERT INTO Actors(name,url_image) VALUES ('Gal Gadot', 'https://wonder-woman.fa
 INSERT INTO Actors(name,url_image) VALUES ('Robert Downey Jr', 'https://www.hellomagazine.com/profiles/20091008929/robert-downey-jr/');
 INSERT INTO Actors(name,url_image) VALUES ('Kate Winslet', 'https://www.britannica.com/biography/Kate-Winslet');
 
-
+-- INsert in Movies table
+INSERT INTO Movies(tittle,release_date,gender_id) VALUES ('Vuelta al Futuro', '1985-07-03',1);
+INSERT INTO Movies(tittle,release_date,gender_id) VALUES ('El Exorcista', '2001-03-09',4);
