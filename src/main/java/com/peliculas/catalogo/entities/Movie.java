@@ -9,8 +9,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Column;
-import com.peliculas.catalogo.entities.Gender;
-import com.peliculas.catalogo.entities.Actor;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.NotEmpty;
@@ -37,6 +35,8 @@ public class Movie implements Serializable {
     private Gender gender;
     @ManyToMany
     private List<Actor> actors;
+    @Column(name = "movie_image")
+    private String movieImage;
 
     public Long getId() {
         return id;
@@ -76,5 +76,13 @@ public class Movie implements Serializable {
 
     public void setActors(List<Actor> actors){
         this.actors = actors;
+    }
+
+    public String getMovieImage() {
+        return movieImage;
+    }
+
+    public void setMovieImage(String movieImage){
+        this.movieImage = movieImage;
     }
 }

@@ -18,3 +18,12 @@
 .actor-catalog-name{
     height: 32px;
 }
+
+#previewImage{
+    width: 200px;
+    height: 115px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+
+}

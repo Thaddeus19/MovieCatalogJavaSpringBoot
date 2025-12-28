@@ -1,7 +1,6 @@
 package com.peliculas.catalogo.services;
 
 import com.peliculas.catalogo.entities.Actor;
-import com.peliculas.catalogo.services.IActorService;
 import org.springframework.stereotype.Service;
 import com.peliculas.catalogo.dao.IActorRepository;
 import org.springframework.beans.factory.annotation.Autowired;

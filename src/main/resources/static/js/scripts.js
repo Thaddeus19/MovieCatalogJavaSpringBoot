@@ -72,3 +72,14 @@ function removeActor(btn) {
     // ✅ Delete only this card
     card.remove();
 }
+
+function previewImage(){
+    let reader = new FileReader();
+    reader.readAsDataURL(document.getElementById("movieImage").files[0]);
+    reader.onload= function(e) {
+        let view = document.getElementById("previewImage");
+        view.classList.remove("d-none");
+        view.style.backgroundImage = 'url("' + e.target.result + '")';
+    }
+
+}
