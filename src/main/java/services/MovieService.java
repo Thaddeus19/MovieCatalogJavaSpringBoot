@@ -34,4 +34,9 @@ public class MovieService implements IMovieService {
         return (List<Movie>) movieRepository.findAll();
     }
 
+    @Override
+    public List<Movie> findAllWithActors(){
+        return movieRepository.findAllWithActors();
+    }
+
 }

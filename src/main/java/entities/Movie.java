@@ -11,8 +11,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Column;
 import com.peliculas.catalogo.entities.Gender;
 import com.peliculas.catalogo.entities.Actor;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -32,7 +32,7 @@ public class Movie implements Serializable {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     @NotNull(message ="Release Date cannot be empty")
     private LocalDate releaseDate;
-    @OneToOne
+    @ManyToOne
     @NotNull(message ="Gender cannot be empty")
     private Gender gender;
     @ManyToMany

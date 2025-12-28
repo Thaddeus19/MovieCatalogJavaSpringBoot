@@ -14,13 +14,16 @@
                     <div class="card-body">
                         <h5 class="card-title" th:text="${movie.tittle}"></h5>
                         <p class="card-text" th:text="${movie.gender.name}"></p>
-                        <div class="actor-catalog-container" th:each="actor: ${actors}">
-                            <div class="actor-catalog-image" th:style="'background:url(' + @{actor.urlImage} + ')'">
-                                
+                        <div class="actor-catalog-container" th:each="actor: ${movie.actors}">
+                            <!-- Se usa $ y no @ en  ${actor.urlImage} por que la url esta completa con https,
+                             si estuviera solo el path si debo usar @-->
+                            <div class="actor-catalog-image"
+                                th:style="'background-image:url(' + ${actor.urlImage} + ')'">
+
                             </div>
                             <div class="actor-catalog-name" th:text="${actor.name}">
-                                    
-                                </div>
+
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -28,4 +31,5 @@
         </div>
     </div>
 </body>
+
 </html>

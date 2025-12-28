@@ -35,7 +35,7 @@ public class MovieController {
 
     @GetMapping(path={"/","/home","/index"})
     public String home(Model model) {
-        model.addAttribute("moviesList", movieService.findAll());
+        model.addAttribute("moviesList", movieService.findAllWithActors());
         return "home";
     }
 

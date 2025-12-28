@@ -12,4 +12,6 @@ public interface IMovieService {
     public void deleteById(Long id);
 
     public List<Movie> findAll();
+
+    public List<Movie> findAllWithActors();
 }
