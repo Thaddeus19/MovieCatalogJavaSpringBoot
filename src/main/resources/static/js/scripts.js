@@ -1,25 +1,37 @@
-function actorSelected(actorSelected){
-    let index = actorSelected.selectedIndex;
-    let option = actorSelected.options[index];
+function actorSelected(select) {
+    const option = select.options[select.selectedIndex];
+    const id = option.value;
 
-    let id = option.value;
-    let name = option.text;
-    let image = option.dataset.url;
+    // placeholder or invalid selection
+    if (!id) return;
 
-    option.disabled = "disabled";
+    const name = option.text;
+    const image = option.dataset.url;
 
-    actorSelected.selectedIndex = 0;
+    // avoid duplicates
+    if (document.querySelector(`#actorIds_hidden input[value="${id}"]`)) {
+        // reset placeholder
+        select.selectedIndex = 0;
+        return;
+    }
 
+    // create hidden input so that Spring binds actorIds
+    const hidden = document.createElement("input");
+    hidden.type = "hidden";
+    hidden.name = "actorIds";   // <-- clave para List<Long> en MovieForm
+    hidden.value = id;
+    document.getElementById("actorIds_hidden").appendChild(hidden);
+
+    // visual render
     actorRender(id, name, image);
 
-    let ids = $("#ids").val();
-    
-    if(ids === ""){
-        $("#ids").val(id);
-    } else {
-        $("#ids").val(ids + "," + id);
-    }
+    // disble to avoid re-selection
+    option.disabled = true;
+
+    // reset dropdown
+    select.selectedIndex = 0;
 }
+
 
 function actorRender(id, name, image) {
     const htmlString = `
@@ -40,46 +52,31 @@ function actorRender(id, name, image) {
     $("#actors_container").append(htmlString);
 }
 
-function removeActor(btn){
-    let id = btn.dataset.id;
-    let node = btn.parentElement.parentElement;
-    let arraysIds = $("#ids").val().split(",").filter(actorId => actorId != id);
-
-    $("#ids").val(arraysIds.join(","));
-
-    $("#actors option[value='" + id + "']").prop("disabled", false);
-
-    $(node).remove();
-}
-
 function removeActor(btn) {
-    const id = btn.dataset.id;
+    // delete hidden
+    const hidden = document.querySelector(`#actorIds_hidden input[value="${id}"]`);
+    if (hidden) hidden.remove();
 
-    // ✅ Delete only the corresponding card
-    const card = btn.closest(".card");
+    // Rehabilitate option
+    const select = document.getElementById("actorsSelect");
+    const option = Array.from(select.options).find(o => o.value === String(id));
+    if (option) option.disabled = false;
 
-    // ✅ Handling hidden input correctly
-    const current = $("#ids").val();
-    const arrayIds = current
-        ? current.split(",").filter(actorId => actorId !== id)
-        : [];
-
-    $("#ids").val(arrayIds.join(","));
-
-    // ✅ Rehabilitate the option correctly
-    $("#actors option[value='" + id + "']").prop("disabled", false);
-
-    // ✅ Delete only this card
-    card.remove();
+    // delete card 
+    const card = document.getElementById(`actor-card-${id}`);
+    if (card) card.remove();
 }
 
-function previewImage(){
+function previewImage() {
+    const input = document.getElementById("file");
+    if (!input.files || !input.files[0]) return;
+
     let reader = new FileReader();
-    reader.readAsDataURL(document.getElementById("movieImage").files[0]);
-    reader.onload= function(e) {
+    reader.readAsDataURL(input.files[0]);
+
+    reader.onload = function (e) {
         let view = document.getElementById("previewImage");
         view.classList.remove("d-none");
         view.style.backgroundImage = 'url("' + e.target.result + '")';
     }
-
 }

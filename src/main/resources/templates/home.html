@@ -10,7 +10,7 @@
         <div class="row row-cols-1 row-cols-md-6 g-4">
             <div class="col" th:each="movie: ${moviesList}">
                 <div class="card">
-                    <img th:src="${movie.gender.urlImage}" class="card-img-top" alt="image">
+                    <img th:src="@{${'/file?fileName='} + ${movie.movieImage == null ? 'movie.jpg' : movie.movieImage } }" class="card-img-top" alt="image">
                     <div class="card-body">
                         <h5 class="card-title" th:text="${movie.tittle}"></h5>
                         <p class="card-text" th:text="${movie.gender.name}"></p>
@@ -22,7 +22,10 @@
 
                             </div>
                             <div class="actor-catalog-name" th:text="${actor.name}">
-
+                                <div>
+                                    <img th:src="${movie.gender.urlImage}" class="card-img-top"
+                                        alt="movie-Image">
+                                </div>
                             </div>
                         </div>
                     </div>
