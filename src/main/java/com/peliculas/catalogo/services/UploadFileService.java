@@ -14,6 +14,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.peliculas.catalogo.exceptions.FileStorageException;
+
 @Service
 public class UploadFileService implements IUploadFileService {
 
@@ -24,6 +26,7 @@ public class UploadFileService implements IUploadFileService {
             Files.copy(bytes, resolvePath(fileName));
         } catch (IOException e) {
             e.printStackTrace();
+            throw new FileStorageException("Error saving file " + fileName, e);
         }
     }
 

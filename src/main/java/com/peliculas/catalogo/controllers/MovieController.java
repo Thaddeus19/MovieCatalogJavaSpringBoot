@@ -9,6 +9,9 @@ import com.peliculas.catalogo.services.IMovieService;
 import com.peliculas.catalogo.services.IUploadFileService;
 import com.peliculas.catalogo.services.IGenderService;
 import com.peliculas.catalogo.services.IActorService;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,7 +24,6 @@ import org.springframework.validation.BindingResult;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Optional;
-import java.io.IOException;
 
 @Controller
 public class MovieController {
@@ -31,6 +33,7 @@ public class MovieController {
     private IActorService actorService;
     private IUploadFileService uploadService;
     private IMovieMapper movieMapper;
+    private static final Logger log = LoggerFactory.getLogger(MovieController.class);
 
     public MovieController(IMovieService movieService, IGenderService genderService, IActorService actorService,
             IUploadFileService uploadService, IMovieMapper movieMapper) {
@@ -62,6 +65,7 @@ public class MovieController {
         Movie movie = movieService.findByIdWithActors(id);
 
         MovieForm form = movieMapper.toForm(movie);
+        log.info("Edit ReleaseDate received from form: {}", form.getReleaseDate());
         model.addAttribute("tittle", "Edit Movie");
         model.addAttribute("movie", form);
         model.addAttribute("actors", actorService.findAll());
@@ -70,8 +74,13 @@ public class MovieController {
     }
 
     @PostMapping("/movies")
-    public String save(@Valid @ModelAttribute("movie") MovieForm form, BindingResult br, Model model,
-            @RequestParam("file") MultipartFile movieImage) {
+    public String save(
+            @Valid @ModelAttribute("movie") MovieForm form,
+            BindingResult br,
+            Model model,
+            @RequestParam(value = "file", required = false) MultipartFile movieImage) {
+        
+        log.info("ReleaseDate received from form: {}", form.getReleaseDate());
 
         if (br.hasErrors()) {
             model.addAttribute("genders", genderService.findAll());
@@ -85,45 +94,49 @@ public class MovieController {
 
         Movie movie;
 
+        // Edit
+        /*
+         * The MovieMapper is not used here because it creates a NEW ENTITY, and in
+         * editing this breaks JPA invariants (such as releaseDate not being null).
+         * 
+         * In editing, you should not create a new entity; you should modify the
+         * existing one.
+         */
         if (form.getId() != null) {
-            Movie current = movieService.findById(form.getId());
-            movie = movieMapper.toEntity(form, gender, actors);
+            movie = movieService.findById(form.getId());
 
-            // If releaseDate is null, keep the previous one.
-            if (movie.getReleaseDate() == null) {
-                movie.setReleaseDate(current.getReleaseDate());
+            movie.setTittle(form.getTittle());
+            movie.setGender(gender);
+            movie.setActors(actors);
+
+            // Keep releaseDate if it is null
+            if (form.getReleaseDate() != null) {
+                movie.setReleaseDate(form.getReleaseDate());
             }
 
-            // If no image was uploaded, keep the previous one (or fallback).
-            if (movieImage == null || movieImage.isEmpty()) {
-                movie.setMovieImage(current.getMovieImage() == null ? "movie.jpg" : current.getMovieImage());
-            }
+            // ✅ Create
         } else {
             movie = movieMapper.toEntity(form, gender, actors);
         }
 
-        if (movieImage == null || !movieImage.isEmpty()) {
-
-            Optional.ofNullable(movieImage)
-                    .filter(file -> !file.isEmpty())
-                    .ifPresent(file -> {
-                        String extension = getFileExtension(file.getOriginalFilename());
-                        String fileName = form.getTittle() + extension;
-
+        Optional.ofNullable(movieImage)
+                .filter(file -> !file.isEmpty())
+                .ifPresent(file -> {
+                    try {
+                        String fileName = form.getTittle() + getFileExtension(file.getOriginalFilename());
                         movie.setMovieImage(fileName);
+                        uploadService.save(fileName, file.getInputStream());
+                    } catch (Exception e) {
+                        throw new RuntimeException("Error saving movie image", e);
+                    }
+                });
 
-                        try {
-                            uploadService.save(fileName, file.getInputStream());
-                        } catch (IOException e) {
-                            throw new RuntimeException("Error saving movie image", e);
-                        }
-                    });
-        } else if (movie.getMovieImage() == null) {
+        // image fallback 
+        if (movie.getMovieImage() == null) {
             movie.setMovieImage("movie.jpg");
         }
 
         movieService.save(movie);
-
         return "redirect:/home";
     }
 
