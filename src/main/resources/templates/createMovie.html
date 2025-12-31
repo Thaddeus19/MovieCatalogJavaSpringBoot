@@ -41,16 +41,10 @@
             <div class="row mb-3">
                 <label for="actors" class="col-sm-2 col-form-label">Actors</label>
                 <div class="col-sm-10">
-                    <!--  <select class="form-select" id="actors" th:field="*{actors}" onChange="actorSelected(this)"
-                        multiple>
-                        <option th:text="'Select Actor'" th:value="0"></option>
-                        <option th:each="actor: ${actors}" th:value="${actor.id}" th:text="${actor.name}"
-                            th:data-url="${actor.urlImage}"></option>
-                    </select> -->
                     <select class="form-select" id="actorsSelect" onchange="actorSelected(this)">
                         <option value="">Select Actor</option>
                         <option th:each="actor : ${actors}" th:value="${actor.id}" th:text="${actor.name}"
-                            th:data-url="${actor.urlImage}">
+                            th:data-url="${actor.urlImage}" th:disabled="${#lists.contains(movie.actorIds, actor.id)}">
                         </option>
                     </select>
                 </div>
@@ -63,8 +57,10 @@
                 </div>
             </div>
             <!-- <input type="hidden" id="ids" name="ids" th:value="${ids}"> -->
-             <div id="actors_container" class="row"></div>
-             <div id="actorIds_hidden"></div>
+            <div id="actors_container" class="row"></div>
+            <div id="actorIds_hidden">
+                <input type="hidden" name="actorIds" th:each="aid : *{actorIds}" th:value="${aid}" />
+            </div>
             <button type="submit" class="btn btn-primary float-end">Save</button>
         </form>
     </div>

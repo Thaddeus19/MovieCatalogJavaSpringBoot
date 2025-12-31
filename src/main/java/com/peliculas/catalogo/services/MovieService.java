@@ -37,4 +37,9 @@ public class MovieService implements IMovieService {
         return movieRepository.findAllWithActors();
     }
 
+    public Movie findByIdWithActors(Long id) {
+        return movieRepository.findByIdWithActors(id)
+            .orElseThrow(() -> new RuntimeException("Movie not found"));
+    }
+
 }

@@ -14,4 +14,6 @@ public interface IMovieService {
     public List<Movie> findAll();
 
     public List<Movie> findAllWithActors();
+
+    public Movie findByIdWithActors(Long id);
 }

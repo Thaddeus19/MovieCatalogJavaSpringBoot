@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.validation.BindingResult;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Optional;
 import java.io.IOException;
 
 @Controller
@@ -48,9 +49,8 @@ public class MovieController {
 
     @GetMapping("/movies")
     public String createMovie(Model model) {
-        //Movie movie = new Movie();
+
         model.addAttribute("tittle", "Create New Movie");
-        //model.addAttribute("movie", movie);
         model.addAttribute("movie", new MovieForm());
         model.addAttribute("genders", genderService.findAll());
         model.addAttribute("actors", actorService.findAll());
@@ -59,10 +59,10 @@ public class MovieController {
 
     @GetMapping("/movies/{id}")
     public String editMovie(@PathVariable() Long id, Model model) {
-        Movie movie = movieService.findById(id);
+        Movie movie = movieService.findByIdWithActors(id);
 
         MovieForm form = movieMapper.toForm(movie);
-
+        model.addAttribute("tittle", "Edit Movie");
         model.addAttribute("movie", form);
         model.addAttribute("actors", actorService.findAll());
         model.addAttribute("genders", genderService.findAll());
@@ -80,22 +80,45 @@ public class MovieController {
         }
 
         Gender gender = genderService.findById(form.getGender());
-        List<Actor> actors = actorService.findAllById(form.getActorIds());
+        List<Long> actorIds = form.getActorIds() == null ? List.of() : form.getActorIds();
+        List<Actor> actors = actorService.findAllById(actorIds);
 
-        Movie movie = movieMapper.toEntity(form, gender, actors);
+        Movie movie;
 
-        if (!movieImage.isEmpty()) {
-            String fileName = form.getTittle()
-                    + getFileExtension(movieImage.getOriginalFilename());
+        if (form.getId() != null) {
+            Movie current = movieService.findById(form.getId());
+            movie = movieMapper.toEntity(form, gender, actors);
 
-            movie.setMovieImage(fileName);
+            // If releaseDate is null, keep the previous one.
+            if (movie.getReleaseDate() == null) {
+                movie.setReleaseDate(current.getReleaseDate());
+            }
 
-            try {
-                uploadService.save(fileName, movieImage.getInputStream());
-            } catch (IOException e) {
-                throw new RuntimeException("Error saving movie image", e);
+            // If no image was uploaded, keep the previous one (or fallback).
+            if (movieImage == null || movieImage.isEmpty()) {
+                movie.setMovieImage(current.getMovieImage() == null ? "movie.jpg" : current.getMovieImage());
             }
         } else {
+            movie = movieMapper.toEntity(form, gender, actors);
+        }
+
+        if (movieImage == null || !movieImage.isEmpty()) {
+
+            Optional.ofNullable(movieImage)
+                    .filter(file -> !file.isEmpty())
+                    .ifPresent(file -> {
+                        String extension = getFileExtension(file.getOriginalFilename());
+                        String fileName = form.getTittle() + extension;
+
+                        movie.setMovieImage(fileName);
+
+                        try {
+                            uploadService.save(fileName, file.getInputStream());
+                        } catch (IOException e) {
+                            throw new RuntimeException("Error saving movie image", e);
+                        }
+                    });
+        } else if (movie.getMovieImage() == null) {
             movie.setMovieImage("movie.jpg");
         }
 
