@@ -49,6 +49,13 @@
                     </select>
                 </div>
             </div>
+            <div class="row mb-3" th:if="*{movieImage}">
+                <label class="col-sm-2 col-form-label">Current Image</label>
+                <div class="col-sm-10">
+                    <img th:src="@{'/file?fileName=' + ${movie.movieImage}}" class="img-thumbnail"
+                        style="max-height: 250px;">
+                </div>
+            </div>
             <div class="row mb-3">
                 <label for="movieImage" class="col-sm-2 col-form-label">ImageFile</label>
                 <div class="col-sm-10">
@@ -59,6 +66,7 @@
             <!-- <input type="hidden" id="ids" name="ids" th:value="${ids}"> -->
             <div id="actors_container" class="row"></div>
             <div id="actorIds_hidden">
+                <input type="hidden" th:field="*{id}">
                 <input type="hidden" name="actorIds" th:each="aid : *{actorIds}" th:value="${aid}" />
             </div>
             <button type="submit" class="btn btn-primary float-end">Save</button>

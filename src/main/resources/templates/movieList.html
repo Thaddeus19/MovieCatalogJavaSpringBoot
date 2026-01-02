@@ -21,6 +21,7 @@
                     <td th:text="${movie.gender.name}"></td>
                     <td>
                         <a th:href="@{'/movies/' + ${movie.id}}">Edit Movie</a>
+                        <a th:href="@{'/movies/delete/' + ${movie.id}}" class="text-danger">Delete Movie</a>
                     </td>
                 </tr>
             </tbody>

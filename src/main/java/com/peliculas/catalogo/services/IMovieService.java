@@ -1,7 +1,12 @@
 package com.peliculas.catalogo.services;
 
+import com.peliculas.catalogo.entities.Actor;
 import com.peliculas.catalogo.entities.Movie;
 import java.util.List;
+import java.util.Map;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface IMovieService {
     
@@ -13,7 +18,9 @@ public interface IMovieService {
 
     public List<Movie> findAll();
 
-    public List<Movie> findAllWithActors();
+    public Page<Movie> findAll(Pageable pageable);
 
     public Movie findByIdWithActors(Long id);
+
+    Map<Long, List<Actor>> findActorsByMovieIds(List<Long> movieIds);
 }

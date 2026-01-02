@@ -7,14 +7,16 @@
     <header th:insert="~{layouts/header :: header}"></header>
 
     <div class="container mt-4">
+        <h1 th:text="${tittle}" class="mt-4 tittleClass"></h1>
         <div class="row row-cols-1 row-cols-md-6 g-4">
             <div class="col" th:each="movie: ${moviesList}">
                 <div class="card">
-                    <img th:src="@{${'/file?fileName='} + ${movie.movieImage == null ? 'movie.jpg' : movie.movieImage } }" class="card-img-top" alt="image">
+                    <img th:src="@{${'/file?fileName='} + ${movie.movieImage == null ? 'movie.jpg' : movie.movieImage } }"
+                        class="card-img-top" alt="image">
                     <div class="card-body">
                         <h5 class="card-title" th:text="${movie.tittle}"></h5>
                         <p class="card-text" th:text="${movie.gender.name}"></p>
-                        <div class="actor-catalog-container" th:each="actor: ${movie.actors}">
+                        <div class="actor-catalog-container" th:each="actor: ${actorsByMovie[movie.id]}">
                             <!-- Se usa $ y no @ en  ${actor.urlImage} por que la url esta completa con https,
                              si estuviera solo el path si debo usar @-->
                             <div class="actor-catalog-image"
@@ -23,8 +25,7 @@
                             </div>
                             <div class="actor-catalog-name" th:text="${actor.name}">
                                 <div>
-                                    <img th:src="${movie.gender.urlImage}" class="card-img-top"
-                                        alt="movie-Image">
+                                    <img th:src="${movie.gender.urlImage}" class="card-img-top" alt="movie-Image">
                                 </div>
                             </div>
                         </div>
@@ -32,6 +33,14 @@
                 </div>
             </div>
         </div>
+
+        <nav aria-label="Page navigation example" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:each="page : ${pages}" th:classappend="${page == currentPage ? 'active' : ''}">
+                    <a class="page-link" th:href="@{'/home?page=' + ${page - 1}}" th:text="${page}"></a>
+                </li>
+            </ul>
+        </nav>
     </div>
 </body>
 

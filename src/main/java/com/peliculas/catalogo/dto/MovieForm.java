@@ -1,15 +1,20 @@
 package com.peliculas.catalogo.dto;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+
+import org.springframework.format.annotation.DateTimeFormat;
 
 public class MovieForm {
     
     private Long id;
     private String tittle;
+	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate releaseDate;
     private Long gender;
-    private List<Long> actorIds;
+    private List<Long> actorIds  = new ArrayList<>();
+	private String movieImage;
     
 	public Long getId() {
 		return id;
@@ -39,6 +44,16 @@ public class MovieForm {
 		return actorIds;
 	}
 	public void setActorIds(List<Long> actorIds) {
-		this.actorIds = actorIds;
+		this.actorIds = (actorIds == null) ? new ArrayList<>() : actorIds;
+	}
+	
+	public String getMovieImage() {
+		return movieImage;
+	}
+	public void setMovieImage(String movieImage) {
+		this.movieImage = movieImage;
 	}  
+
+	
+
 }

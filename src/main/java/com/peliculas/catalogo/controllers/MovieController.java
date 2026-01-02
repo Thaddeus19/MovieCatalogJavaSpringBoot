@@ -10,20 +10,27 @@ import com.peliculas.catalogo.services.IUploadFileService;
 import com.peliculas.catalogo.services.IGenderService;
 import com.peliculas.catalogo.services.IActorService;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+/* import org.slf4j.Logger;
+import org.slf4j.LoggerFactory; */
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.validation.BindingResult;
 import jakarta.validation.Valid;
+
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 @Controller
 public class MovieController {
@@ -33,7 +40,8 @@ public class MovieController {
     private IActorService actorService;
     private IUploadFileService uploadService;
     private IMovieMapper movieMapper;
-    private static final Logger log = LoggerFactory.getLogger(MovieController.class);
+    // private static final Logger log =
+    // LoggerFactory.getLogger(MovieController.class);
 
     public MovieController(IMovieService movieService, IGenderService genderService, IActorService actorService,
             IUploadFileService uploadService, IMovieMapper movieMapper) {
@@ -45,16 +53,41 @@ public class MovieController {
     }
 
     @GetMapping(path = { "/", "/home", "/index" })
-    public String home(Model model) {
-        model.addAttribute("moviesList", movieService.findAllWithActors());
+    public String home(Model model, @RequestParam(name = "page", required = false, defaultValue = "0") Integer page) {
+
+        PageRequest pageRequest = PageRequest.of(page, 6);
+        Page<Movie> movies = movieService.findAll(pageRequest);
+
+        Map<Long, List<Actor>> actorsByMovie = movieService.findActorsByMovieIds(
+                movies.getContent()
+                        .stream()
+                        .map(Movie::getId)
+                        .toList());
+
+        model.addAttribute("moviesList", movies.getContent());
+        model.addAttribute("actorsByMovie", actorsByMovie);
+        
+        List<Integer> pages;
+        if (movies.getTotalPages() > 0) {
+            pages = (List<Integer>) IntStream.rangeClosed(1, movies.getTotalPages()).boxed().toList();
+            model.addAttribute("pages", pages);
+        }
+
+        model.addAttribute("currentPage", page + 1);
+        model.addAttribute("tittle", "Movie Catalog");
+        
         return "home";
     }
 
     @GetMapping("/movies")
     public String createMovie(Model model) {
 
+        MovieForm form = new MovieForm();
+        form.setActorIds(new ArrayList<>());
+
         model.addAttribute("tittle", "Create New Movie");
-        model.addAttribute("movie", new MovieForm());
+        model.addAttribute("movie", form);
+
         model.addAttribute("genders", genderService.findAll());
         model.addAttribute("actors", actorService.findAll());
         return "createMovie";
@@ -65,11 +98,13 @@ public class MovieController {
         Movie movie = movieService.findByIdWithActors(id);
 
         MovieForm form = movieMapper.toForm(movie);
-        log.info("Edit ReleaseDate received from form: {}", form.getReleaseDate());
+        form.setMovieImage(movie.getMovieImage());
+
         model.addAttribute("tittle", "Edit Movie");
         model.addAttribute("movie", form);
         model.addAttribute("actors", actorService.findAll());
         model.addAttribute("genders", genderService.findAll());
+
         return "createMovie";
     }
 
@@ -79,8 +114,6 @@ public class MovieController {
             BindingResult br,
             Model model,
             @RequestParam(value = "file", required = false) MultipartFile movieImage) {
-        
-        log.info("ReleaseDate received from form: {}", form.getReleaseDate());
 
         if (br.hasErrors()) {
             model.addAttribute("genders", genderService.findAll());
@@ -131,9 +164,10 @@ public class MovieController {
                     }
                 });
 
-        // image fallback 
+        // image fallback
         if (movie.getMovieImage() == null) {
-            movie.setMovieImage("movie.jpg");
+            movie.setMovieImage(
+                    form.getMovieImage() != null ? form.getMovieImage() : "movie.jpg");
         }
 
         movieService.save(movie);
@@ -141,13 +175,28 @@ public class MovieController {
     }
 
     @GetMapping("/list")
-    public String movieList(Model model) {
+    public String movieList(Model model, @RequestParam(required = false) String mssg,
+            @RequestParam(required = false) String mssgType) {
         model.addAttribute("tittle", "Movie List");
 
         List<Movie> movies = movieService.findAll();
         model.addAttribute("moviesList", movies);
 
+        if (!"".equals(mssg) && !"".equals(mssgType)) {
+            model.addAttribute("mssg", mssg);
+            model.addAttribute("mssgType", mssgType);
+        }
+
         return "movieList";
+    }
+
+    @GetMapping("/movies/delete/{id}")
+    public String deleteMovie(@PathVariable() Long id, Model model, RedirectAttributes redirectAttr) {
+        movieService.deleteById(id);
+        redirectAttr.addAttribute("mssg", "The film was removed successfully");
+        redirectAttr.addAttribute("mssgType", "success");
+
+        return "redirect:/list";
     }
 
     private String getFileExtension(String file) {
