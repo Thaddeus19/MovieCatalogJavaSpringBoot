@@ -1,83 +1,82 @@
-# Catalogo de Peliculas (Spring Boot)
+# Movie Catalog (Spring Boot)
 
-Proyecto web para gestionar un catalogo de peliculas con Spring Boot, Thymeleaf y JPA. Incluye CRUD basico de peliculas, asociacion de actores y generos, carga de imagenes y datos iniciales en H2.
+Web project to manage a movie catalog with Spring Boot, Thymeleaf, and JPA. It includes basic movie CRUD, actor and genre associations, image uploads, and initial data in H2.
 
-## Tecnologias
+## Technologies
 - Java 21
 - Spring Boot 4.0.1 (Web MVC, Thymeleaf, JPA, Validation)
-- H2 Database (consola web habilitada)
+- H2 Database (web console enabled)
 - Bootstrap 5, jQuery
 
-## Estructura principal
-- `src/main/java/com/peliculas/catalogo/controllers` controladores MVC y REST.
-- `src/main/java/com/peliculas/catalogo/entities` entidades JPA.
-- `src/main/java/com/peliculas/catalogo/dao` repositorios JPA.
-- `src/main/java/com/peliculas/catalogo/services` logica de negocio y manejo de archivos.
-- `src/main/java/com/peliculas/catalogo/mapper` mapeo entre DTO y entidad.
-- `src/main/java/com/peliculas/catalogo/dto` formulario para alta/edicion.
-- `src/main/resources/templates` vistas Thymeleaf.
+## Main structure
+- `src/main/java/com/peliculas/catalogo/controllers` MVC and REST controllers.
+- `src/main/java/com/peliculas/catalogo/entities` JPA entities.
+- `src/main/java/com/peliculas/catalogo/dao` JPA repositories.
+- `src/main/java/com/peliculas/catalogo/services` business logic and file handling.
+- `src/main/java/com/peliculas/catalogo/mapper` DTO/entity mapping.
+- `src/main/java/com/peliculas/catalogo/dto` form DTO for create/edit.
+- `src/main/resources/templates` Thymeleaf views.
 - `src/main/resources/static` CSS/JS.
-- `src/main/resources/import.sql` datos de ejemplo que se cargan al iniciar.
-- `files/` almacenamiento local de imagenes.
+- `src/main/resources/import.sql` seed data loaded on startup.
+- `files/` local image storage.
 
-## Funcionalidades
-- Listado paginado en home (`/home`).
-- Crear/editar peliculas con genero y actores.
-- Subida y visualizacion de imagenes de pelicula.
-- Listado tipo tabla para editar/eliminar (`/list`).
-- Endpoint para consultar generos (REST simple).
+## Features
+- Paginated list on home (`/home`).
+- Create/edit movies with genre and actors.
+- Movie image upload and display.
+- Table list for edit/delete (`/list`).
+- Simple REST endpoint for genres.
 
-## Flujo de datos
-- `MovieController` maneja vistas y formularios.
-- `MovieForm` es el DTO que recibe datos del formulario.
-- `MovieMapper` convierte entre DTO y entidad (solo en creacion).
-- `MovieService` usa `IMovieRepository` y `IActorRepository` para persistencia y consultas.
-- `UploadFileService` guarda y sirve archivos desde `files/`.
+## Data flow
+- `MovieController` handles views and forms.
+- `MovieForm` is the DTO that receives form data.
+- `MovieMapper` converts between DTO and entity (create only).
+- `MovieService` uses `IMovieRepository` and `IActorRepository` for persistence and queries.
+- `UploadFileService` stores and serves files from `files/`.
 
-## Base de datos
-Por defecto usa H2 en memoria. La consola esta habilitada:
+## Database
+By default uses in-memory H2. The console is enabled:
 - URL: `http://localhost:8080/h2-console`
-- Path configurado: `/h2-console`
+- Configured path: `/h2-console`
 
-Los datos iniciales se cargan desde `src/main/resources/import.sql` (generos, actores, peliculas y la tabla intermedia `MOVIES_ACTORS`).
+Initial data is loaded from `src/main/resources/import.sql` (genres, actors, movies, and the join table `MOVIES_ACTORS`).
 
-## Ejecucion local
-Requisitos:
+## Local run
+Requirements:
 - Java 21
-- Maven (o usar `./mvnw`)
+- Maven (or use `./mvnw`)
 
-Comandos:
+Commands:
 ```bash
 ./mvnw spring-boot:run
 ```
 
-Abrir:
+Open:
 - Home: `http://localhost:8080/home`
-- Crear pelicula: `http://localhost:8080/movies`
-- Listado: `http://localhost:8080/list`
+- Create movie: `http://localhost:8080/movies`
+- List: `http://localhost:8080/list`
 
-## Upload de imagenes
-- Las imagenes se guardan en la carpeta `files/` en la raiz del proyecto.
-- Se accede via `GET /file?fileName=...`.
-- Si no se sube imagen, se usa `files/movie.jpg` como fallback.
+## Image uploads
+- Images are stored in the `files/` folder at project root.
+- Access via `GET /file?fileName=...`.
+- If no image is uploaded, `files/movie.jpg` is used as fallback.
 
-## Endpoints principales
+## Main endpoints
 MVC:
-- `GET /home` listado paginado.
-- `GET /movies` formulario alta.
-- `GET /movies/{id}` formulario edicion.
-- `POST /movies` guardar pelicula.
-- `GET /movies/delete/{id}` borrar pelicula.
-- `GET /list` listado administrativo.
+- `GET /home` paginated list.
+- `GET /movies` create form.
+- `GET /movies/{id}` edit form.
+- `POST /movies` save movie.
+- `GET /movies/delete/{id}` delete movie.
+- `GET /list` admin list.
 
 REST:
-- `POST /genders?genderName=...` crea genero.
-- `GET /genders/{id}` retorna nombre de genero.
-- `GET /file?fileName=...` descarga/visualiza archivo.
+- `POST /genders?genderName=...` create genre.
+- `GET /genders/{id}` return genre name.
+- `GET /file?fileName=...` download/view file.
 
-## Notas para desarrollo
-- `spring.jpa.open-in-view` esta deshabilitado para evitar cargas lazy en vistas.
-- `MovieController` evita usar el mapper en edicion para respetar invariantes JPA.
-- `UploadFileService` sobreescribe archivos con el mismo nombre.
-- Validaciones de formulario en `Movie` (`@NotEmpty`, `@NotNull`).
-
+## Development notes
+- `spring.jpa.open-in-view` is disabled to avoid lazy loads in views.
+- `MovieController` avoids using the mapper on edit to respect JPA invariants.
+- `UploadFileService` overwrites files with the same name.
+- Form validations live in `Movie` (`@NotEmpty`, `@NotNull`).
